@@ -5,10 +5,10 @@ import { TanStackDevtools } from '@tanstack/react-devtools'
 import Header from '../components/Header'
 
 import WorkOSProvider from '../integrations/workos/provider'
-
+import { WindowProvider } from '../contexts/WindowContext'
 import ConvexProvider from '../integrations/convex/provider'
 
-import appCss from '../styles.css?url'
+import appCss from '../app.css?url'
 
 export const Route = createRootRoute({
   head: () => ({
@@ -44,8 +44,9 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body>
         <WorkOSProvider>
           <ConvexProvider>
-            <Header />
-            {children}
+            <WindowProvider>
+              <Header />
+              {children}
             <TanStackDevtools
               config={{
                 position: 'bottom-right',
@@ -57,6 +58,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
                 },
               ]}
             />
+            </WindowProvider>
           </ConvexProvider>
         </WorkOSProvider>
         <Scripts />
