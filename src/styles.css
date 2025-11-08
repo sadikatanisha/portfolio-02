@@ -33,8 +33,8 @@ All colors MUST be HSL.
     --warning: 45 90% 55%;
     --warning-foreground: 30 20% 15%;
 
-    --border: 145 25% 75%;
-    --input: 145 25% 85%;
+    --border: 60 3% 70%;
+    --input: 60 3% 80%;
     --ring: 145 45% 40%;
 
     --radius: 0.75rem;
@@ -42,14 +42,14 @@ All colors MUST be HSL.
     /* Desktop OS specific tokens */
     --window-bg: 0 0% 100%;
     --window-header: 30 25% 25%;
-    --window-border: 145 30% 70%;
+    --window-border: 60 3% 70%;
     --desktop-icon-bg: 0 0% 100%;
     --menubar-bg: 30 25% 20%;
     --menubar-fg: 0 0% 95%;
     
     /* Glassmorphism effects */
     --glass-bg: 0 0% 100% / 0.85;
-    --glass-border: 145 30% 80% / 0.3;
+    --glass-border: 60 3% 70% / 0.3;
     
     --sidebar-background: 0 0% 98%;
     --sidebar-foreground: 240 5.3% 26.1%;
@@ -89,13 +89,13 @@ All colors MUST be HSL.
     --warning: 45 85% 50%;
     --warning-foreground: 30 20% 15%;
 
-    --border: 30 20% 25%;
-    --input: 30 20% 20%;
+    --border: 60 3% 35%;
+    --input: 60 3% 30%;
     --ring: 145 50% 45%;
 
     --window-bg: 30 25% 15%;
     --window-header: 30 25% 20%;
-    --window-border: 30 20% 30%;
+    --window-border: 60 3% 35%;
     --desktop-icon-bg: 30 25% 18%;
     --menubar-bg: 30 30% 10%;
     --menubar-fg: 0 0% 95%;

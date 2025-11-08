@@ -12,6 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DesktopPricingRouteImport } from './routes/desktop/pricing'
+import { Route as DesktopMigraterRouteImport } from './routes/desktop/migrater'
 import { Route as DemoWorkosRouteImport } from './routes/demo/workos'
 import { Route as DemoMcpTodosRouteImport } from './routes/demo/mcp-todos'
 import { Route as DemoConvexRouteImport } from './routes/demo/convex'
@@ -38,6 +40,16 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const DesktopPricingRoute = DesktopPricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => DesktopRoute,
+} as any)
+const DesktopMigraterRoute = DesktopMigraterRouteImport.update({
+  id: '/migrater',
+  path: '/migrater',
+  getParentRoute: () => DesktopRoute,
 } as any)
 const DemoWorkosRoute = DemoWorkosRouteImport.update({
   id: '/demo/workos',
@@ -97,11 +109,13 @@ const DemoStartSsrDataOnlyRoute = DemoStartSsrDataOnlyRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/desktop': typeof DesktopRoute
+  '/desktop': typeof DesktopRouteWithChildren
   '/mcp': typeof McpRoute
   '/demo/convex': typeof DemoConvexRoute
   '/demo/mcp-todos': typeof DemoMcpTodosRoute
   '/demo/workos': typeof DemoWorkosRoute
+  '/desktop/migrater': typeof DesktopMigraterRoute
+  '/desktop/pricing': typeof DesktopPricingRoute
   '/demo/api/mcp-todos': typeof DemoApiMcpTodosRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
@@ -113,11 +127,13 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/desktop': typeof DesktopRoute
+  '/desktop': typeof DesktopRouteWithChildren
   '/mcp': typeof McpRoute
   '/demo/convex': typeof DemoConvexRoute
   '/demo/mcp-todos': typeof DemoMcpTodosRoute
   '/demo/workos': typeof DemoWorkosRoute
+  '/desktop/migrater': typeof DesktopMigraterRoute
+  '/desktop/pricing': typeof DesktopPricingRoute
   '/demo/api/mcp-todos': typeof DemoApiMcpTodosRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
@@ -130,11 +146,13 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/desktop': typeof DesktopRoute
+  '/desktop': typeof DesktopRouteWithChildren
   '/mcp': typeof McpRoute
   '/demo/convex': typeof DemoConvexRoute
   '/demo/mcp-todos': typeof DemoMcpTodosRoute
   '/demo/workos': typeof DemoWorkosRoute
+  '/desktop/migrater': typeof DesktopMigraterRoute
+  '/desktop/pricing': typeof DesktopPricingRoute
   '/demo/api/mcp-todos': typeof DemoApiMcpTodosRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
@@ -153,6 +171,8 @@ export interface FileRouteTypes {
     | '/demo/convex'
     | '/demo/mcp-todos'
     | '/demo/workos'
+    | '/desktop/migrater'
+    | '/desktop/pricing'
     | '/demo/api/mcp-todos'
     | '/demo/api/names'
     | '/demo/start/api-request'
@@ -169,6 +189,8 @@ export interface FileRouteTypes {
     | '/demo/convex'
     | '/demo/mcp-todos'
     | '/demo/workos'
+    | '/desktop/migrater'
+    | '/desktop/pricing'
     | '/demo/api/mcp-todos'
     | '/demo/api/names'
     | '/demo/start/api-request'
@@ -185,6 +207,8 @@ export interface FileRouteTypes {
     | '/demo/convex'
     | '/demo/mcp-todos'
     | '/demo/workos'
+    | '/desktop/migrater'
+    | '/desktop/pricing'
     | '/demo/api/mcp-todos'
     | '/demo/api/names'
     | '/demo/start/api-request'
@@ -197,7 +221,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  DesktopRoute: typeof DesktopRoute
+  DesktopRoute: typeof DesktopRouteWithChildren
   McpRoute: typeof McpRoute
   DemoConvexRoute: typeof DemoConvexRoute
   DemoMcpTodosRoute: typeof DemoMcpTodosRoute
@@ -234,6 +258,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/desktop/pricing': {
+      id: '/desktop/pricing'
+      path: '/pricing'
+      fullPath: '/desktop/pricing'
+      preLoaderRoute: typeof DesktopPricingRouteImport
+      parentRoute: typeof DesktopRoute
+    }
+    '/desktop/migrater': {
+      id: '/desktop/migrater'
+      path: '/migrater'
+      fullPath: '/desktop/migrater'
+      preLoaderRoute: typeof DesktopMigraterRouteImport
+      parentRoute: typeof DesktopRoute
     }
     '/demo/workos': {
       id: '/demo/workos'
@@ -315,9 +353,22 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface DesktopRouteChildren {
+  DesktopMigraterRoute: typeof DesktopMigraterRoute
+  DesktopPricingRoute: typeof DesktopPricingRoute
+}
+
+const DesktopRouteChildren: DesktopRouteChildren = {
+  DesktopMigraterRoute: DesktopMigraterRoute,
+  DesktopPricingRoute: DesktopPricingRoute,
+}
+
+const DesktopRouteWithChildren =
+  DesktopRoute._addFileChildren(DesktopRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  DesktopRoute: DesktopRoute,
+  DesktopRoute: DesktopRouteWithChildren,
   McpRoute: McpRoute,
   DemoConvexRoute: DemoConvexRoute,
   DemoMcpTodosRoute: DemoMcpTodosRoute,

@@ -1,5 +1,5 @@
 import React from 'react';
-import { Coffee, Menu as MenuIcon, Info } from 'lucide-react';
+import { Origami} from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export const MenuBar: React.FC = () => {
@@ -19,8 +19,8 @@ export const MenuBar: React.FC = () => {
     )}>
       <div className="flex items-center gap-6">
         <button className="flex items-center gap-2 hover:bg-white/10 px-3 py-1.5 rounded-lg transition-colors">
-          <Coffee className="w-5 h-5" />
-          <span className="font-semibold">CafeOS</span>
+          < Origami className="w-5 h-5" />
+          <span className="font-semibold">Migrater</span>
         </button>
         
         <div className="flex items-center gap-1">
