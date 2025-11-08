@@ -1,5 +1,4 @@
 import React, { useRef, useState } from 'react';
-import { X, Minimize2 } from 'lucide-react';
 import { useWindows } from '@/contexts/WindowContext';
 import { cn } from '@/lib/utils';
 
@@ -68,7 +67,7 @@ export const Window: React.FC<WindowProps> = ({
       ref={windowRef}
       className={cn(
         "absolute rounded-xl overflow-hidden shadow-2xl",
-        "bg-window-bg/85 backdrop-blur-md",
+        "bg-window-bg/95 backdrop-blur-sm",
         "border border-window-border",
         isDragging && "cursor-grabbing"
       )}
@@ -91,7 +90,7 @@ export const Window: React.FC<WindowProps> = ({
         )}
         onMouseDown={handleMouseDown}
       >
-        <span className="font-medium text-sm">{title}</span>
+        <span className="font-medium text-sm ">{title}</span>
         <div className="window-controls flex items-center gap-2">
           <button
             onClick={() => minimizeWindow(id)}
@@ -107,7 +106,7 @@ export const Window: React.FC<WindowProps> = ({
       </div>
 
       {/* Window Content */}
-      <div className="h-[calc(100%-3rem)] overflow-auto">
+      <div className="h-[calc(100%-3rem)] overflow-auto bg-white">
         {children}
       </div>
     </div>

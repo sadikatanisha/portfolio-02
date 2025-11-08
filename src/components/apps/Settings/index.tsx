@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { Monitor, Palette, Bell, Lock } from 'lucide-react';
 import { cn } from '@/lib/utils';
 

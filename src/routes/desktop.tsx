@@ -1,18 +1,22 @@
-import React, { useEffect } from 'react'
-import { createFileRoute } from '@tanstack/react-router'
-import { FileText, Settings as SettingsIcon, Clock, Music } from 'lucide-react'
-import { MenuBar } from '../components/os/MenuBar'
-import { DesktopIcon } from '../components/os/DesktopIcon'
-import { Window } from '../components/os/Window'
-import { useWindows } from '../contexts/WindowContext'
-import { Notepad } from '../components/apps/Notepad'
-import { Settings } from '../components/apps/Settings'
+import { useEffect } from 'react'
+import { createFileRoute, Outlet } from '@tanstack/react-router'
+
+import { MenuBar } from '@/components/os/MenuBar'
+import { DesktopIcon } from '@/components/os/DesktopIcon'
+import { Window } from '@/components/os/Window'
+import { useWindows } from '@/contexts/WindowContext'
+import { Notepad } from '@/components/apps/Notepad'
+import { Settings } from '@/components/apps/Settings'
+import { TodoList } from '@/components/apps/TodoList'
+import { Timer } from '@/components/apps/Timer/Timer'
+import { Migrater } from '@/components/apps/Migrater'
+import { Pricing } from '@/components/apps/Pricing'
 
 export const Route = createFileRoute('/desktop')({
   component: Desktop,
 })
 
-function Desktop() {
+export default function Desktop() {
   const { windows, openWindow, registerWindow } = useWindows()
 
   useEffect(() => {
@@ -20,33 +24,104 @@ function Desktop() {
     registerWindow({
       id: 'notepad',
       title: 'Notepad',
-      icon: 'FileText',
+      icon: '/icons/pencil.png',
       component: Notepad,
       defaultSize: { width: 700, height: 500 },
       defaultPosition: { x: 100, y: 100 },
     })
 
     registerWindow({
+      id: 'todolist',
+      title: 'Todo List',
+      icon: '/icons/check-list.png',
+      component: TodoList,
+      defaultSize: { width: 500, height: 600 },
+      defaultPosition: { x: 150, y: 120 },
+    })
+
+    registerWindow({
+      id: 'timer',
+      title: 'Work Timer',
+      icon: '/icons/clock.png',
+      component: Timer,
+      defaultSize: { width: 550, height: 650 },
+      defaultPosition: { x: 200, y: 100 },
+    })
+
+    registerWindow({
       id: 'settings',
       title: 'Settings',
-      icon: 'Settings',
+      icon: '/icons/gear.png',
       component: Settings,
       defaultSize: { width: 600, height: 450 },
-      defaultPosition: { x: 200, y: 150 },
+      defaultPosition: { x: 250, y: 150 },
+    })
+
+    // Register route-based windows
+    registerWindow({
+      id: 'migrater',
+      title: 'Migrater',
+      icon: '/icons/folder.png',
+      component: Migrater,
+      defaultSize: { width: 900, height: 700 },
+      defaultPosition: { x: 150, y: 100 },
+    })
+
+    registerWindow({
+      id: 'pricing',
+      title: 'Pricing',
+      icon: '/icons/tag.png',
+      component: Pricing,
+      defaultSize: { width: 900, height: 700 },
+      defaultPosition: { x: 200, y: 120 },
     })
   }, [registerWindow])
 
   const desktopApps = [
-    { id: 'notepad', icon: FileText, label: 'Notepad' },
-    { id: 'settings', icon: SettingsIcon, label: 'Settings' },
+    { id: 'notepad', icon: '/icons/pencil.png', label: 'Notepad' },
+    { id: 'todolist', icon: '/icons/check-list.png', label: 'Todo List' },
+    { id: 'timer', icon: '/icons/clock.png', label: 'Work Timer' },
+    { id: 'settings', icon: '/icons/gear.png', label: 'Settings' },
   ]
 
+  // Route-based apps (left side)
+  const routeApps = [
+    { 
+      id: 'migrater', 
+      icon: '/icons/folder.png', 
+      label: 'Migrater',
+      route: '/desktop/migrater'
+    },
+    { 
+      id: 'pricing', 
+      icon: '/icons/tag.png', 
+      label: 'Pricing',
+      route: '/desktop/pricing'
+    },
+  ]
+
+  const handleRouteAppClick = (appId: string) => {
+    openWindow(appId)
+  }
+
   return (
-    <div className="relative w-full h-screen overflow-hidden bg-white">
+    <div className="relative w-full h-screen overflow-hidden bg-[url('/background/desktop_bg.png')] bg-cover bg-no-repeat bg-position-[0px_48px]">
       {/* Menu Bar */}
       <MenuBar />
 
-      {/* Desktop Icons */}
+      {/* Desktop Icons - Left Side (Route-based) */}
+      <div className="absolute top-20 left-6 flex flex-col gap-4">
+        {routeApps.map((app) => (
+          <DesktopIcon
+            key={app.id}
+            icon={app.icon}
+            label={app.label}
+            onClick={() => handleRouteAppClick(app.id)}
+          />
+        ))}
+      </div>
+
+      {/* Desktop Icons - Right Side (App-based) */}
       <div className="absolute top-20 right-6 flex flex-col gap-4">
         {desktopApps.map((app) => (
           <DesktopIcon
@@ -57,7 +132,7 @@ function Desktop() {
           />
         ))}
       </div>
-
+ 
       {/* Windows */}
       {windows
         .filter((w) => w.isOpen && !w.isMinimized)
@@ -73,6 +148,9 @@ function Desktop() {
             <window.component />
           </Window>
         ))}
+
+      {/* Render nested routes */}
+      <Outlet />
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useCallback } from 'react';
 import { WindowState, WindowConfig } from '@/types/window';
+import { useSound } from '@/hooks/useSound';
 
 interface WindowContextType {
   windows: WindowState[];
@@ -25,6 +26,10 @@ export const useWindows = () => {
 export const WindowProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [windows, setWindows] = useState<WindowState[]>([]);
   const [maxZIndex, setMaxZIndex] = useState(1);
+  
+  // Initialize sound effects
+  const playOpenSound = useSound('/sounds/click.mp3', 0.4);
+  const playCloseSound = useSound('/sounds/close.mp3', 0.4);
 
   const registerWindow = useCallback((config: WindowConfig) => {
     setWindows((prev) => {
@@ -52,11 +57,15 @@ export const WindowProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       )
     );
     setMaxZIndex((z) => z + 1);
-  }, [maxZIndex]);
+    // Play open sound effect
+    playOpenSound();
+  }, [maxZIndex, playOpenSound]);
 
   const closeWindow = useCallback((id: string) => {
     setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, isOpen: false } : w)));
-  }, []);
+    // Play close sound effect
+    playCloseSound();
+  }, [playCloseSound]);
 
   const minimizeWindow = useCallback((id: string) => {
     setWindows((prev) => prev.map((w) => (w.id === id ? { ...w, isMinimized: true } : w)));
