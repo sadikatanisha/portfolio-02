@@ -41,11 +41,11 @@ export const TodoList: React.FC = () => {
             value={newTodoText}
             onChange={(e) => setNewTodoText(e.target.value)}
             placeholder="What needs to be done?"
-            className="flex-1 px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 px-4 py-2 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-200"
           />
           <button
             type="submit"
-            className="px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-2"
+            className="px-4 py-2 bg-blue-400 text-white rounded-lg border border-black hover:bg-blue-500 transition-colors flex items-center gap-2"
           >
             <Plus className="w-4 h-4" />
             Add
@@ -60,7 +60,7 @@ export const TodoList: React.FC = () => {
           className={cn(
             'px-4 py-1.5 rounded-md text-sm font-medium transition-colors',
             filter === 'all'
-              ? 'bg-white text-blue-600 shadow-sm'
+              ? 'bg-white text-blue-500 border'
               : 'text-gray-600 hover:text-gray-900'
           )}
         >
@@ -71,7 +71,7 @@ export const TodoList: React.FC = () => {
           className={cn(
             'px-4 py-1.5 rounded-md text-sm font-medium transition-colors',
             filter === 'active'
-              ? 'bg-white text-blue-600 shadow-sm'
+              ? 'bg-white text-blue-500 border'
               : 'text-gray-600 hover:text-gray-900'
           )}
         >
@@ -82,7 +82,7 @@ export const TodoList: React.FC = () => {
           className={cn(
             'px-4 py-1.5 rounded-md text-sm font-medium transition-colors',
             filter === 'completed'
-              ? 'bg-white text-blue-600 shadow-sm'
+              ? 'bg-white text-blue-500 border'
               : 'text-gray-600 hover:text-gray-900'
           )}
         >
@@ -111,7 +111,7 @@ export const TodoList: React.FC = () => {
                 <button
                   onClick={() => toggleTodo(todo.id)}
                   className={cn(
-                    'flex-shrink-0 w-6 h-6 rounded-md border-2 flex items-center justify-center transition-colors',
+                    'shrink-0 w-6 h-6 rounded-md border-2 flex items-center justify-center transition-colors',
                     todo.completed
                       ? 'bg-green-500 border-green-500'
                       : 'border-gray-300 hover:border-green-500'
@@ -133,7 +133,7 @@ export const TodoList: React.FC = () => {
 
                 <button
                   onClick={() => deleteTodo(todo.id)}
-                  className="flex-shrink-0 p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors opacity-0 group-hover:opacity-100"
+                  className="shrink-0 p-1.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded transition-colors opacity-0 group-hover:opacity-100"
                   aria-label="Delete todo"
                 >
                   <X className="w-4 h-4" />

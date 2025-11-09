@@ -13,8 +13,14 @@ import {
 import { Play, Pause, RotateCcw } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+const MODES = {
+  work: { label: 'Work', fullLabel: 'Work Session', color: '#7FA383' },
+  break: { label: 'Short Break', fullLabel: 'Short Break', color: '#E8D4A2' },
+  longBreak: { label: 'Long Break', fullLabel: 'Long Break', color: '#96A9B0' }
+} as const
+
 export const Timer: React.FC = () => {
-  const [state, setState] = useAtom(timerStateAtom)
+  const [state] = useAtom(timerStateAtom)
   const settings = useAtomValue(timerSettingsAtom)
   const startTimer = useSetAtom(startTimerAtom)
   const pauseTimer = useSetAtom(pauseTimerAtom)
@@ -22,193 +28,96 @@ export const Timer: React.FC = () => {
   const tick = useSetAtom(tickTimerAtom)
   const switchMode = useSetAtom(switchModeAtom)
 
-  // Timer tick effect
   useEffect(() => {
     if (!state.isRunning) return
-
-    const interval = setInterval(() => {
-      tick()
-    }, 1000)
-
+    const interval = setInterval(tick, 1000)
     return () => clearInterval(interval)
   }, [state.isRunning, tick])
 
-  // Format time as MM:SS
-  const formatTime = (seconds: number): string => {
+  const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60)
     const secs = seconds % 60
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
   }
 
-  // Calculate progress percentage
-  const getMaxTime = (mode: TimerMode): number => {
-    switch (mode) {
-      case 'work':
-        return settings.workDuration * 60
-      case 'break':
-        return settings.breakDuration * 60
-      case 'longBreak':
-        return settings.longBreakDuration * 60
-    }
-  }
-
-  const maxTime = getMaxTime(state.mode)
+  const durations = { work: settings.workDuration, break: settings.breakDuration, longBreak: settings.longBreakDuration }
+  const maxTime = durations[state.mode] * 60
   const progress = ((maxTime - state.timeLeft) / maxTime) * 100
-
-  const getModeLabel = (mode: TimerMode): string => {
-    switch (mode) {
-      case 'work':
-        return 'Work Session'
-      case 'break':
-        return 'Short Break'
-      case 'longBreak':
-        return 'Long Break'
-    }
-  }
-
-  const getModeColor = (mode: TimerMode): string => {
-    switch (mode) {
-      case 'work':
-        return 'from-red-500 to-orange-500'
-      case 'break':
-        return 'from-green-500 to-teal-500'
-      case 'longBreak':
-        return 'from-blue-500 to-purple-500'
-    }
-  }
+  const currentMode = MODES[state.mode]
 
   return (
-    <div className="w-full h-full flex flex-col bg-white">
-      <div className="flex-1 flex flex-col items-center justify-center p-8">
+    <div className="w-full h-full flex flex-col bg-grey-50">
+      <div className="flex-1 flex flex-col items-center justify-center p-4">
         {/* Mode Switcher */}
-        <div className="flex gap-2 mb-8">
-          <button
-            onClick={() => switchMode('work')}
-            className={cn(
-              'px-4 py-2 rounded-lg font-medium transition-all',
-              state.mode === 'work'
-                ? 'bg-gradient-to-r from-red-500 to-orange-500 text-white shadow-lg'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            )}
-          >
-            Work
-          </button>
-          <button
-            onClick={() => switchMode('break')}
-            className={cn(
-              'px-4 py-2 rounded-lg font-medium transition-all',
-              state.mode === 'break'
-                ? 'bg-gradient-to-r from-green-500 to-teal-500 text-white shadow-lg'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            )}
-          >
-            Short Break
-          </button>
-          <button
-            onClick={() => switchMode('longBreak')}
-            className={cn(
-              'px-4 py-2 rounded-lg font-medium transition-all',
-              state.mode === 'longBreak'
-                ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-lg'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-            )}
-          >
-            Long Break
-          </button>
+        <div className="flex gap-2 mb-4">
+          {(Object.entries(MODES) as [TimerMode, typeof MODES[TimerMode]][]).map(([mode, config]) => (
+            <button
+              key={mode}
+              onClick={() => switchMode(mode)}
+              style={{ backgroundColor: state.mode === mode ? config.color : '#D4CFC0' }}
+              className={cn(
+                'px-3 py-1.5 rounded-lg text-sm font-medium transition-all border-2 border-black',
+                state.mode === mode ? 'text-black shadow-md' : 'text-slate-800'
+              )}
+            >
+              {config.label}
+            </button>
+          ))}
         </div>
 
         {/* Timer Display */}
-        <div className="relative mb-8">
-          {/* Circular Progress */}
-          <svg className="w-80 h-80 transform -rotate-90">
+        <div className="relative mb-4">
+          <svg className="w-56 h-56 transform -rotate-90">
+            <circle cx="112" cy="112" r="100" stroke="#1a1a1a" strokeWidth="2" fill="#E8E4D8" />
+            <circle cx="112" cy="112" r="100" stroke="#C4BFB0" strokeWidth="8" fill="none" />
             <circle
-              cx="160"
-              cy="160"
-              r="140"
-              stroke="currentColor"
-              strokeWidth="12"
-              fill="none"
-              className="text-gray-200"
-            />
-            <circle
-              cx="160"
-              cy="160"
-              r="140"
-              stroke="url(#gradient)"
-              strokeWidth="12"
+              cx="112" cy="112" r="100"
+              stroke={currentMode.color}
+              strokeWidth="8"
               fill="none"
               strokeLinecap="round"
-              strokeDasharray={`${2 * Math.PI * 140}`}
-              strokeDashoffset={`${2 * Math.PI * 140 * (1 - progress / 100)}`}
+              strokeDasharray={`${2 * Math.PI * 100}`}
+              strokeDashoffset={`${2 * Math.PI * 100 * (1 - progress / 100)}`}
               className="transition-all duration-1000"
             />
-            <defs>
-              <linearGradient id="gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop
-                  offset="0%"
-                  stopColor={state.mode === 'work' ? '#ef4444' : state.mode === 'break' ? '#10b981' : '#3b82f6'}
-                />
-                <stop
-                  offset="100%"
-                  stopColor={state.mode === 'work' ? '#f97316' : state.mode === 'break' ? '#14b8a6' : '#8b5cf6'}
-                />
-              </linearGradient>
-            </defs>
           </svg>
-
-          {/* Time Display */}
           <div className="absolute inset-0 flex flex-col items-center justify-center">
-            <div className="text-7xl font-bold text-gray-900 mb-2">
-              {formatTime(state.timeLeft)}
-            </div>
-            <div className="text-xl text-gray-600 font-medium">
-              {getModeLabel(state.mode)}
-            </div>
+            <div className="text-5xl font-bold text-black">{formatTime(state.timeLeft)}</div>
+            <div className="text-sm text-slate-700 font-medium mt-1">{currentMode.fullLabel}</div>
           </div>
         </div>
 
         {/* Controls */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3 mb-4">
           <button
             onClick={() => (state.isRunning ? pauseTimer() : startTimer())}
-            className={cn(
-              'w-16 h-16 rounded-full flex items-center justify-center text-white shadow-lg transition-all hover:scale-105',
-              `bg-gradient-to-r ${getModeColor(state.mode)}`
-            )}
+            style={{ backgroundColor: currentMode.color }}
+            className="w-12 h-12 rounded-full flex items-center justify-center text-black shadow-lg transition-all hover:scale-105 border-2 border-black"
           >
-            {state.isRunning ? (
-              <Pause className="w-8 h-8" />
-            ) : (
-              <Play className="w-8 h-8 ml-1" />
-            )}
+            {state.isRunning ? <Pause className="w-6 h-6" /> : <Play className="w-6 h-6 ml-0.5" />}
           </button>
           <button
             onClick={resetTimer}
-            className="w-16 h-16 rounded-full flex items-center justify-center bg-gray-200 text-gray-700 hover:bg-gray-300 transition-all hover:scale-105"
+
+            className="w-12 h-12 rounded-full flex items-center justify-center text-black hover:opacity-80 transition-all hover:scale-105 border-2 border-black"
           >
-            <RotateCcw className="w-6 h-6" />
+            <RotateCcw className="w-5 h-5" />
           </button>
         </div>
 
         {/* Session Counter */}
-        <div className="mt-8 text-center">
-          <div className="text-sm text-gray-600 mb-2">Completed Sessions</div>
-          <div className="flex items-center gap-2">
+        <div className="text-center">
+          <div className="text-xs text-slate-700 mb-1.5 font-medium">Sessions</div>
+          <div className="flex items-center gap-1.5">
             {Array.from({ length: settings.sessionsUntilLongBreak }).map((_, i) => (
               <div
                 key={i}
-                className={cn(
-                  'w-3 h-3 rounded-full transition-colors',
-                  i < state.completedSessions % settings.sessionsUntilLongBreak
-                    ? 'bg-gradient-to-r from-red-500 to-orange-500'
-                    : 'bg-gray-300'
-                )}
+                style={{ backgroundColor: i < state.completedSessions % settings.sessionsUntilLongBreak ? '#7FA383' : '#D4CFC0' }}
+                className="w-2.5 h-2.5 rounded-full transition-colors border border-black"
               />
             ))}
           </div>
-          <div className="text-xs text-gray-500 mt-2">
-            {state.completedSessions} total sessions
-          </div>
+          <div className="text-xs text-slate-600 mt-1">{state.completedSessions} total</div>
         </div>
       </div>
     </div>

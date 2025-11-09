@@ -34,7 +34,7 @@ export const Route = createRootRoute({
   }),
 
   shellComponent: RootDocument,
-  notFoundComponent: NotFoundComponent, // Add this
+  notFoundComponent: NotFoundComponent,
 })
 
 function NotFoundComponent() {
