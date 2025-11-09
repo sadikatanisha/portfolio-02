@@ -8,7 +8,7 @@ import { useWindows } from '@/contexts/WindowContext'
 import { Notepad } from '@/components/apps/Notepad'
 import { Settings } from '@/components/apps/Settings'
 import { TodoList } from '@/components/apps/TodoList'
-import { Timer } from '@/components/apps/Timer/Timer'
+import { Timer } from '@/components/apps/Timer'
 import { Migrater } from '@/components/apps/Migrater'
 import { Pricing } from '@/components/apps/Pricing'
 
@@ -63,8 +63,8 @@ export default function Desktop() {
       title: 'Migrater',
       icon: '/icons/folder.png',
       component: Migrater,
-      defaultSize: { width: 900, height: 700 },
-      defaultPosition: { x: 150, y: 100 },
+      defaultSize: { width: 1400, height: 850 },
+      defaultPosition: { x: 50, y: 30 },
     })
 
     registerWindow({

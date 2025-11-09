@@ -144,42 +144,106 @@ export const Notepad: React.FC = () => {
 
   const isMounted = useRef<boolean>(false)
   const currentActiveNoteId = useRef<string | null>(null)
+  const hasInitialized = useRef<boolean>(false) // Track if we've initialized on this mount
   
   // Get the active note
   const activeNote = activeNoteId ? getNote(activeNoteId) : null
 
+  // Use a separate localStorage flag to track if app has been initialized before
+  // This persists across refreshes, so we know if user has used the app
+  const INIT_FLAG_KEY = 'notepad-initialized'
+  
+  // Initialize on mount - check localStorage flag synchronously
   useEffect(() => {
     isMounted.current = true
+    
+    if (hasInitialized.current || typeof window === 'undefined') return
+    
+    try {
+      // Check if app has been initialized before (synchronously, before Jotai loads)
+      const hasBeenInitialized = localStorage.getItem(INIT_FLAG_KEY) === 'true'
+      
+      // Also check if notes exist in localStorage (even if empty array)
+      const notesStorageKey = 'notepad-notes'
+      const storedNotes = localStorage.getItem(notesStorageKey)
+      const hasNotesData = storedNotes !== null // Even if it's '[]', the key exists
+      
+      // Only auto-create note if:
+      // 1. App has never been initialized (flag doesn't exist)
+      // 2. AND notes data doesn't exist in localStorage (first time ever)
+      if (!hasBeenInitialized && !hasNotesData) {
+        // First time ever - create an initial note and set the flag
+        const newNoteId = createNote('New Note', '')
+        setActiveNoteId(newNoteId)
+        localStorage.setItem(INIT_FLAG_KEY, 'true')
+      }
+      // If flag exists OR notes data exists, don't create (user has used app before)
+      
+      hasInitialized.current = true
+    } catch (error) {
+      console.error('Error during initialization:', error)
+      hasInitialized.current = true
+    }
+    
     return () => {
       isMounted.current = false
     }
-  }, [])
+  }, [createNote]) // Include createNote in deps
+
+  // Handle note selection when notes are loaded from Jotai/localStorage
+  useEffect(() => {
+    if (!hasInitialized.current) return // Wait for initial check
+    
+    if (notes.length > 0) {
+      // Ensure initialization flag is set (in case notes exist but flag was cleared)
+      try {
+        if (localStorage.getItem(INIT_FLAG_KEY) !== 'true') {
+          localStorage.setItem(INIT_FLAG_KEY, 'true')
+        }
+      } catch (error) {
+        // Ignore localStorage errors
+      }
+      
+      // Select first note if none is selected
+      if (!activeNoteId) {
+        setActiveNoteId(notes[0].id)
+      } else if (!notes.some((n) => n.id === activeNoteId)) {
+        setActiveNoteId(notes[0].id)
+      }
+    } else if (activeNoteId && notes.length === 0) {
+      setActiveNoteId(null)
+    }
+  }, [notes, activeNoteId])
 
   useEffect(() => {
     currentActiveNoteId.current = activeNoteId
   }, [activeNoteId])
 
   const handleCreateNote = useCallback(() => {
-    // Create note with empty editor state (undefined, not null)
-    // Lexical will initialize an empty editor when editorState is undefined
+
     const newNoteId = createNote('New Note', '')
     setActiveNoteId(newNoteId)
   }, [createNote])
 
+  // Handle note selection when notes change (but don't auto-create after initialization)
   useEffect(() => {
-    if (notes.length === 0 && isMounted.current) {
-      handleCreateNote()
-    } else if (!activeNoteId && notes.length > 0 && isMounted.current) {
+    if (!hasInitialized.current) return // Wait for initial check to complete
+
+    // Handle active note selection when notes exist
+    if (!activeNoteId && notes.length > 0) {
       setActiveNoteId(notes[0].id)
     } else if (
       activeNoteId &&
       !notes.some((n) => n.id === activeNoteId) &&
-      notes.length > 0 &&
-      isMounted.current
+      notes.length > 0
     ) {
+      // Current note was deleted, select the first available note
       setActiveNoteId(notes[0].id)
+    } else if (activeNoteId && notes.length === 0) {
+
+      setActiveNoteId(null)
     }
-  }, [notes, activeNoteId, handleCreateNote])
+  }, [notes, activeNoteId])
 
   const handleNoteSelect = useCallback((id: string) => {
     setActiveNoteId(id)

@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect } from 'react'
 import { useNotes } from '../../../hooks/useNotes'
 import { FilePlus, Pencil, Trash2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { Button } from '@/components/ui/button'
 
 interface NoteListSidebarProps {
   activeNoteId: string | null
@@ -18,6 +20,7 @@ export const NoteListSidebar: React.FC<NoteListSidebarProps> = ({
   const [editingNoteId, setEditingNoteId] = useState<string | null>(null)
   const [editingTitle, setEditingTitle] = useState('')
   const [hoveredNoteId, setHoveredNoteId] = useState<string | null>(null)
+  const [deletePopoverOpen, setDeletePopoverOpen] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement>(null)
 
   // Focus input when editing starts
@@ -52,16 +55,14 @@ export const NoteListSidebar: React.FC<NoteListSidebarProps> = ({
     setEditingTitle(currentTitle)
   }
 
-  const handleDeleteClick = (e: React.MouseEvent, noteId: string) => {
-    e.stopPropagation()
-    if (window.confirm('Are you sure you want to delete this note?')) {
-      deleteNote(noteId)
-      // If the deleted note was being edited, stop editing
-      if (editingNoteId === noteId) {
-        setEditingNoteId(null)
-        setEditingTitle('')
-      }
+  const handleDeleteConfirm = (noteId: string) => {
+    deleteNote(noteId)
+    // If the deleted note was being edited, stop editing
+    if (editingNoteId === noteId) {
+      setEditingNoteId(null)
+      setEditingTitle('')
     }
+    setDeletePopoverOpen(null)
   }
 
   return (
@@ -136,14 +137,48 @@ export const NoteListSidebar: React.FC<NoteListSidebarProps> = ({
                       >
                         <Pencil className="w-4 h-4 text-gray-600" />
                       </button>
-                      <button
-                        onClick={(e) => handleDeleteClick(e, note.id)}
-                        className="p-1.5 hover:bg-red-100 hover:text-red-600 rounded transition-colors"
-                        aria-label="Delete note"
-                        title="Delete note"
-                      >
-                        <Trash2 className="w-4 h-4 text-gray-600" />
-                      </button>
+                      <Popover open={deletePopoverOpen === note.id} onOpenChange={(open) => setDeletePopoverOpen(open ? note.id : null)}>
+                        <PopoverTrigger asChild>
+                          <button
+                            onClick={(e) => e.stopPropagation()}
+                            className="p-1.5 hover:bg-red-100 hover:text-red-600 rounded transition-colors"
+                            aria-label="Delete note"
+                            title="Delete note"
+                          >
+                            <Trash2 className="w-4 h-4 text-gray-600" />
+                          </button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-64 p-4" side="right" align="start">
+                          <div className="space-y-3">
+                            <div>
+                              <h4 className="font-semibold text-sm">Delete Note</h4>
+                              <p className="text-sm text-gray-600 mt-1">Are you sure? This action cannot be undone.</p>
+                            </div>
+                            <div className="flex gap-2 justify-end">
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  setDeletePopoverOpen(null)
+                                }}
+                              >
+                                Cancel
+                              </Button>
+                              <Button 
+                                variant="destructive" 
+                                size="sm"
+                                onClick={(e) => {
+                                  e.stopPropagation()
+                                  handleDeleteConfirm(note.id)
+                                }}
+                              >
+                                Delete
+                              </Button>
+                            </div>
+                          </div>
+                        </PopoverContent>
+                      </Popover>
                     </div>
                   )}
                 </div>
