@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useMemo } from 'react'
 import { useAtom, useAtomValue, useSetAtom } from 'jotai'
 import {
   timerStateAtom,
@@ -40,7 +40,14 @@ export const Timer: React.FC = () => {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
   }
 
-  const durations = { work: settings.workDuration, break: settings.breakDuration, longBreak: settings.longBreakDuration }
+  const durations = useMemo(
+    () => ({
+      work: settings.workDuration,
+      break: settings.breakDuration,
+      longBreak: settings.longBreakDuration,
+    }),
+    [settings.workDuration, settings.breakDuration, settings.longBreakDuration]
+  )
   const maxTime = durations[state.mode] * 60
   const progress = ((maxTime - state.timeLeft) / maxTime) * 100
   const currentMode = MODES[state.mode]

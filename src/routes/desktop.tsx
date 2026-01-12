@@ -9,8 +9,8 @@ import { Notepad } from '@/components/apps/Notepad'
 import { Settings } from '@/components/apps/Settings'
 import { TodoList } from '@/components/apps/TodoList'
 import { Timer } from '@/components/apps/Timer'
-import { Migrater } from '@/components/apps/Migrater'
-import { Pricing } from '@/components/apps/Pricing'
+import { Projects } from '@/components/apps/Projects'
+import { Resume } from '@/components/apps/Resume'
 
 export const Route = createFileRoute('/desktop')({
   component: Desktop,
@@ -59,19 +59,27 @@ export default function Desktop() {
 
     // Register route-based windows
     registerWindow({
-      id: 'migrater',
-      title: 'Migrater',
+      id: 'projects',
+      title: 'Projects',
       icon: '/icons/folder.png',
-      component: Migrater,
-      defaultSize: { width: 1400, height: 850 },
+      component: Projects,
+      defaultSize: { width: 1000, height: 700 },
       defaultPosition: { x: 50, y: 30 },
+    })
+    registerWindow({
+      id: 'about-me',
+      title: 'About Me',
+      icon: '/icons/about-me.png',
+      component: Projects,
+      defaultSize: { width: 1000, height: 700 },
+      defaultPosition: { x: 50, y: 70 },
     })
 
     registerWindow({
-      id: 'pricing',
-      title: 'Pricing',
+      id: 'resume',
+      title: 'Resume',
       icon: '/icons/tag.png',
-      component: Pricing,
+      component: Resume,
       defaultSize: { width: 900, height: 700 },
       defaultPosition: { x: 200, y: 120 },
     })
@@ -87,16 +95,16 @@ export default function Desktop() {
   // Route-based apps (left side)
   const routeApps = [
     { 
-      id: 'migrater', 
+      id: 'projects', 
       icon: '/icons/folder.png', 
-      label: 'Migrater',
-      route: '/desktop/migrater'
+      label: 'Projects',
+      route: '/desktop/projects'
     },
     { 
-      id: 'pricing', 
-      icon: '/icons/tag.png', 
-      label: 'Pricing',
-      route: '/desktop/pricing'
+      id: 'resume', 
+      icon: '/icons/file.png', 
+      label: 'Resume',
+      route: '/desktop/resume'
     },
   ]
 

@@ -190,31 +190,6 @@ export const Notepad: React.FC = () => {
     }
   }, [createNote]) // Include createNote in deps
 
-  // Handle note selection when notes are loaded from Jotai/localStorage
-  useEffect(() => {
-    if (!hasInitialized.current) return // Wait for initial check
-    
-    if (notes.length > 0) {
-      // Ensure initialization flag is set (in case notes exist but flag was cleared)
-      try {
-        if (localStorage.getItem(INIT_FLAG_KEY) !== 'true') {
-          localStorage.setItem(INIT_FLAG_KEY, 'true')
-        }
-      } catch (error) {
-        // Ignore localStorage errors
-      }
-      
-      // Select first note if none is selected
-      if (!activeNoteId) {
-        setActiveNoteId(notes[0].id)
-      } else if (!notes.some((n) => n.id === activeNoteId)) {
-        setActiveNoteId(notes[0].id)
-      }
-    } else if (activeNoteId && notes.length === 0) {
-      setActiveNoteId(null)
-    }
-  }, [notes, activeNoteId])
-
   useEffect(() => {
     currentActiveNoteId.current = activeNoteId
   }, [activeNoteId])
@@ -225,22 +200,27 @@ export const Notepad: React.FC = () => {
     setActiveNoteId(newNoteId)
   }, [createNote])
 
-  // Handle note selection when notes change (but don't auto-create after initialization)
+  // Handle note selection and localStorage init-flag sync
   useEffect(() => {
-    if (!hasInitialized.current) return // Wait for initial check to complete
-
-    // Handle active note selection when notes exist
-    if (!activeNoteId && notes.length > 0) {
-      setActiveNoteId(notes[0].id)
-    } else if (
-      activeNoteId &&
-      !notes.some((n) => n.id === activeNoteId) &&
-      notes.length > 0
-    ) {
-      // Current note was deleted, select the first available note
-      setActiveNoteId(notes[0].id)
-    } else if (activeNoteId && notes.length === 0) {
-
+    if (!hasInitialized.current) return // Wait for initial check
+    
+    // Sync localStorage init flag (with try/catch around INIT_FLAG_KEY access)
+    try {
+      if (notes.length > 0 && localStorage.getItem(INIT_FLAG_KEY) !== 'true') {
+        localStorage.setItem(INIT_FLAG_KEY, 'true')
+      }
+    } catch (error) {
+      // Ignore localStorage errors
+    }
+    
+    // Handle note selection logic
+    if (notes.length > 0) {
+      // Set activeNoteId to first note when no activeNoteId or when activeNoteId is no longer present in notes
+      if (!activeNoteId || !notes.some((n) => n.id === activeNoteId)) {
+        setActiveNoteId(notes[0].id)
+      }
+    } else if (notes.length === 0) {
+      // Clear activeNoteId when no notes exist
       setActiveNoteId(null)
     }
   }, [notes, activeNoteId])

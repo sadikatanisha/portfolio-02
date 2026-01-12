@@ -12,8 +12,8 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as McpRouteImport } from './routes/mcp'
 import { Route as DesktopRouteImport } from './routes/desktop'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as DesktopPricingRouteImport } from './routes/desktop/pricing'
-import { Route as DesktopMigraterRouteImport } from './routes/desktop/migrater'
+import { Route as DesktopResumeRouteImport } from './routes/desktop/resume'
+import { Route as DesktopProjectsRouteImport } from './routes/desktop/projects'
 import { Route as DemoWorkosRouteImport } from './routes/demo/workos'
 import { Route as DemoMcpTodosRouteImport } from './routes/demo/mcp-todos'
 import { Route as DemoConvexRouteImport } from './routes/demo/convex'
@@ -41,14 +41,14 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const DesktopPricingRoute = DesktopPricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
+const DesktopResumeRoute = DesktopResumeRouteImport.update({
+  id: '/resume',
+  path: '/resume',
   getParentRoute: () => DesktopRoute,
 } as any)
-const DesktopMigraterRoute = DesktopMigraterRouteImport.update({
-  id: '/migrater',
-  path: '/migrater',
+const DesktopProjectsRoute = DesktopProjectsRouteImport.update({
+  id: '/projects',
+  path: '/projects',
   getParentRoute: () => DesktopRoute,
 } as any)
 const DemoWorkosRoute = DemoWorkosRouteImport.update({
@@ -114,8 +114,8 @@ export interface FileRoutesByFullPath {
   '/demo/convex': typeof DemoConvexRoute
   '/demo/mcp-todos': typeof DemoMcpTodosRoute
   '/demo/workos': typeof DemoWorkosRoute
-  '/desktop/migrater': typeof DesktopMigraterRoute
-  '/desktop/pricing': typeof DesktopPricingRoute
+  '/desktop/projects': typeof DesktopProjectsRoute
+  '/desktop/resume': typeof DesktopResumeRoute
   '/demo/api/mcp-todos': typeof DemoApiMcpTodosRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
@@ -132,8 +132,8 @@ export interface FileRoutesByTo {
   '/demo/convex': typeof DemoConvexRoute
   '/demo/mcp-todos': typeof DemoMcpTodosRoute
   '/demo/workos': typeof DemoWorkosRoute
-  '/desktop/migrater': typeof DesktopMigraterRoute
-  '/desktop/pricing': typeof DesktopPricingRoute
+  '/desktop/projects': typeof DesktopProjectsRoute
+  '/desktop/resume': typeof DesktopResumeRoute
   '/demo/api/mcp-todos': typeof DemoApiMcpTodosRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
@@ -151,8 +151,8 @@ export interface FileRoutesById {
   '/demo/convex': typeof DemoConvexRoute
   '/demo/mcp-todos': typeof DemoMcpTodosRoute
   '/demo/workos': typeof DemoWorkosRoute
-  '/desktop/migrater': typeof DesktopMigraterRoute
-  '/desktop/pricing': typeof DesktopPricingRoute
+  '/desktop/projects': typeof DesktopProjectsRoute
+  '/desktop/resume': typeof DesktopResumeRoute
   '/demo/api/mcp-todos': typeof DemoApiMcpTodosRoute
   '/demo/api/names': typeof DemoApiNamesRoute
   '/demo/start/api-request': typeof DemoStartApiRequestRoute
@@ -171,8 +171,8 @@ export interface FileRouteTypes {
     | '/demo/convex'
     | '/demo/mcp-todos'
     | '/demo/workos'
-    | '/desktop/migrater'
-    | '/desktop/pricing'
+    | '/desktop/projects'
+    | '/desktop/resume'
     | '/demo/api/mcp-todos'
     | '/demo/api/names'
     | '/demo/start/api-request'
@@ -189,8 +189,8 @@ export interface FileRouteTypes {
     | '/demo/convex'
     | '/demo/mcp-todos'
     | '/demo/workos'
-    | '/desktop/migrater'
-    | '/desktop/pricing'
+    | '/desktop/projects'
+    | '/desktop/resume'
     | '/demo/api/mcp-todos'
     | '/demo/api/names'
     | '/demo/start/api-request'
@@ -207,8 +207,8 @@ export interface FileRouteTypes {
     | '/demo/convex'
     | '/demo/mcp-todos'
     | '/demo/workos'
-    | '/desktop/migrater'
-    | '/desktop/pricing'
+    | '/desktop/projects'
+    | '/desktop/resume'
     | '/demo/api/mcp-todos'
     | '/demo/api/names'
     | '/demo/start/api-request'
@@ -259,18 +259,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/desktop/pricing': {
-      id: '/desktop/pricing'
-      path: '/pricing'
-      fullPath: '/desktop/pricing'
-      preLoaderRoute: typeof DesktopPricingRouteImport
+    '/desktop/resume': {
+      id: '/desktop/resume'
+      path: '/resume'
+      fullPath: '/desktop/resume'
+      preLoaderRoute: typeof DesktopResumeRouteImport
       parentRoute: typeof DesktopRoute
     }
-    '/desktop/migrater': {
-      id: '/desktop/migrater'
-      path: '/migrater'
-      fullPath: '/desktop/migrater'
-      preLoaderRoute: typeof DesktopMigraterRouteImport
+    '/desktop/projects': {
+      id: '/desktop/projects'
+      path: '/projects'
+      fullPath: '/desktop/projects'
+      preLoaderRoute: typeof DesktopProjectsRouteImport
       parentRoute: typeof DesktopRoute
     }
     '/demo/workos': {
@@ -354,13 +354,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface DesktopRouteChildren {
-  DesktopMigraterRoute: typeof DesktopMigraterRoute
-  DesktopPricingRoute: typeof DesktopPricingRoute
+  DesktopProjectsRoute: typeof DesktopProjectsRoute
+  DesktopResumeRoute: typeof DesktopResumeRoute
 }
 
 const DesktopRouteChildren: DesktopRouteChildren = {
-  DesktopMigraterRoute: DesktopMigraterRoute,
-  DesktopPricingRoute: DesktopPricingRoute,
+  DesktopProjectsRoute: DesktopProjectsRoute,
+  DesktopResumeRoute: DesktopResumeRoute,
 }
 
 const DesktopRouteWithChildren =

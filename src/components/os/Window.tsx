@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import { useWindows } from '@/contexts/WindowContext';
+import { useIsMobile } from '@/hooks/use-mobile';
 import { cn } from '@/lib/utils';
 
 interface WindowProps {
@@ -20,11 +21,14 @@ export const Window: React.FC<WindowProps> = ({
   zIndex,
 }) => {
   const { closeWindow, minimizeWindow, focusWindow, updateWindowPosition } = useWindows();
+  // Use 1025 to include 1024px tablets (like iPad Pro portrait)
+  const isMobile = useIsMobile(1025);
   const [isDragging, setIsDragging] = useState(false);
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
   const windowRef = useRef<HTMLDivElement>(null);
 
   const handleMouseDown = (e: React.MouseEvent) => {
+    if (isMobile) return;
     if ((e.target as HTMLElement).closest('.window-controls')) return;
     
     focusWindow(id);
@@ -66,16 +70,19 @@ export const Window: React.FC<WindowProps> = ({
     <div
       ref={windowRef}
       className={cn(
-        "absolute rounded-xl overflow-hidden shadow-2xl",
+        "absolute rounded-xl overflow-hidden shadow-2xl flex flex-col",
         "bg-window-bg/95 backdrop-blur-sm",
         "border border-window-border",
-        isDragging && "cursor-grabbing"
+        isDragging && "cursor-grabbing",
+        isMobile && "rounded-none border-x-0 border-b-0"
       )}
       style={{
-        left: position.x,
-        top: position.y,
-        width: size.width,
-        height: size.height,
+        left: isMobile ? 0 : position.x,
+        top: isMobile ? 48 : position.y,
+        width: isMobile ? '100%' : size.width,
+        height: isMobile ? 'calc(100% - 48px)' : size.height,
+        maxHeight: isMobile ? 'none' : 'calc(100vh - 64px)', // Ensure window fits on screen
+        maxWidth: isMobile ? 'none' : 'calc(100vw - 32px)',
         zIndex,
       }}
       onMouseDown={() => focusWindow(id)}
@@ -86,7 +93,8 @@ export const Window: React.FC<WindowProps> = ({
           "h-12 bg-window-header text-menubar-fg px-4",
           "flex items-center justify-between",
           "cursor-grab active:cursor-grabbing",
-          "border-b border-window-border/50"
+          "border-b border-window-border/50",
+          "shrink-0"
         )}
         onMouseDown={handleMouseDown}
       >
@@ -106,7 +114,7 @@ export const Window: React.FC<WindowProps> = ({
       </div>
 
       {/* Window Content */}
-      <div className="h-[calc(100%-3rem)] overflow-auto bg-white">
+      <div className="flex-1 overflow-auto bg-white h-full">
         {children}
       </div>
     </div>
